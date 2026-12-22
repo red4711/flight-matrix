@@ -55,7 +55,12 @@ Six API calls priced the whole matrix. Every sweep is logged to SQLite
 ```sh
 python3 -m flight_matrix.cli history --route LAX-CUN --days 30
 python3 -m flight_matrix.cli drops --amount 50
+python3 -m flight_matrix.cli exact --spec examples/cancun-march.json \
+  --depart 2027-03-05 --return 2027-03-09 --links
 ```
+
+`exact` prices one date pair at flight level (verified prices, carriers,
+times) and `--links` fetches booking links for the cheapest itinerary.
 
 ## Spec format
 

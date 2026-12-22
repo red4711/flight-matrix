@@ -252,6 +252,10 @@ def main():
     s.add_argument("--dry-run", action="store_true")
     h = sub.add_parser("history"); h.add_argument("--route", required=True); h.add_argument("--days", type=int, default=30)
     d = sub.add_parser("drops"); d.add_argument("--pct", type=float, default=10); d.add_argument("--amount", type=float, default=50)
+    e = sub.add_parser("exact"); e.add_argument("--spec", required=True)
+    e.add_argument("--depart", required=True); e.add_argument("--return", dest="ret")
+    e.add_argument("--links", action="store_true", help="fetch booking links for the cheapest itinerary")
+    e.add_argument("--limit", type=int, default=10)
     a = ap.parse_args()
 
     if a.cmd == "sweep":
@@ -280,6 +284,27 @@ def main():
             GROUP BY date(ts), depart, return_date ORDER BY depart, date(ts)""",
             (o, d, f"-{a.days} days")):
             print(row)
+    elif a.cmd == "exact":
+        spec = json.loads(Path(a.spec).read_text())
+        r = ignav_exact(spec, a.depart, a.ret)
+        its = sorted(r.get("itineraries", []), key=lambda x: x["price"]["amount"])
+        print(f"{len(its)} itineraries | {spec['origins'][0]}->{spec['destinations'][0]} "
+              f"{a.depart}..{a.ret or 'one-way'} | party of {spec.get('adults', 1)}")
+        for i in its[:a.limit]:
+            o = i["outbound"]; seg = o["segments"]
+            line = (f"  ${i['price']['amount']:>8.2f}  {o['carrier']}  "
+                    f"{seg[0]['departure_time_local'][11:16]}->{seg[-1]['arrival_time_local'][11:16]}")
+            if i.get("inbound"):
+                b = i["inbound"]; bseg = b["segments"]
+                line += (f"  | ret {b['carrier']} "
+                         f"{bseg[0]['departure_time_local'][11:16]}->{bseg[-1]['arrival_time_local'][11:16]}")
+            print(line)
+        if a.links and its:
+            links = ignav_post("fares/booking-links", {"ignav_id": its[0]["ignav_id"]})
+            for opt in links.get("booking_options", []):
+                for lk in opt.get("links", []):
+                    print(f"  book: {lk['provider_name']} {lk.get('fare_name','')} "
+                          f"${lk['price']['amount']:.2f} {lk['url']}")
     elif a.cmd == "drops":
         c = db()
         for row in c.execute("""SELECT origin, destination, depart, return_date,
