@@ -288,6 +288,20 @@ def main():
         spec = json.loads(Path(a.spec).read_text())
         r = ignav_exact(spec, a.depart, a.ret)
         its = sorted(r.get("itineraries", []), key=lambda x: x["price"]["amount"])
+        log_rows(spec.get("name", "exact"), "ignav-exact", [{
+            "origin": spec["origins"][0], "destination": spec["destinations"][0],
+            "depart": a.depart, "return": a.ret, "cabin": spec.get("cabin"),
+            "adults": spec.get("adults", 1), "price": i["price"]["amount"],
+            "currency": i["price"].get("currency", "USD"),
+            "airline": i["outbound"]["carrier"],
+            "flights": "+".join(s["marketing_carrier_code"] + s["flight_number"]
+                                 for s in i["outbound"]["segments"]),
+            "depart_time": i["outbound"]["segments"][0]["departure_time_local"][11:16],
+            "arrive_time": i["outbound"]["segments"][-1]["arrival_time_local"][11:16],
+            "return_depart_time": (i["inbound"]["segments"][0]["departure_time_local"][11:16]
+                                   if i.get("inbound") else None),
+            "stops": len(i["outbound"]["segments"]) - 1,
+            "offer_ref": i.get("ignav_id")} for i in its])
         print(f"{len(its)} itineraries | {spec['origins'][0]}->{spec['destinations'][0]} "
               f"{a.depart}..{a.ret or 'one-way'} | party of {spec.get('adults', 1)}")
         for i in its[:a.limit]:
