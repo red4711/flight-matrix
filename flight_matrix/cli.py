@@ -185,11 +185,21 @@ def ignav_sweep(spec, dry=False):
     """Cheapest-dates calendar per route/length: <=31 dates in one request.
     Credential from IGNAV_API_KEY env or a connector helper."""
     rows, calls = [], []
+    # Ignav caps cheapest-dates at 31 departure dates per request (HTTP 400
+    # beyond that), so chunk wide windows into <=31-day slices.
+    start = date.fromisoformat(spec["depart"]["from"])
+    end = date.fromisoformat(spec["depart"]["to"])
+    windows = []
+    cur = start
+    while cur <= end:
+        w_end = min(cur + timedelta(days=30), end)
+        windows.append((cur.isoformat(), w_end.isoformat()))
+        cur = w_end + timedelta(days=1)
     for o, d in itertools.product(spec["origins"], spec["destinations"]):
+     for w_from, w_to in windows:
         for n in (spec.get("trip_lengths") or [None]):
             body = {"origin": o, "destination": d,
-                    "departure_date_range": {"start": spec["depart"]["from"],
-                                             "end": spec["depart"]["to"]},
+                    "departure_date_range": {"start": w_from, "end": w_to},
                     "adults": spec.get("adults", 1)}
             if n: body["stay_days"] = n
             if spec.get("max_connections") is not None:
