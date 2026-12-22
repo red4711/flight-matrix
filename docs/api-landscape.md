@@ -166,3 +166,18 @@ If forced to one paid API: **Ignav for tracking, Duffel if you must book in-agen
 
 Primary verified live 2026-12-22: https://ignav.com/pricing ; https://duffel.com/pricing
 Key index sources (full URLs inline above): Duffel docs/pricing/Southwest page; Amadeus shutdown reports (apihiver, airlabs, reservationhub) + developers.amadeus.com banner; Ignav docs (cheapest-dates, Amadeus migration, comparisons); Kiwi invite-only + MCP (flightpowers, parallel.ai); Skyscanner (anchorterminal); Travelpayouts help centre; SerpApi/SearchApi pricing comparisons (apihiver, travelquay, scavio, Dec 2026); seats.aero help doc 8 Dec 2026 + apitracker award-API guide 12 Dec 2026; fast-flights/fli GitHub + docs; ExpertFlyer terms/pricing reports Dec 2026; revenue-management explainers (modernairlineretailing, getjetback, phptravels, awardmath, married-segments KB); borski/travel-hacking-toolkit.
+
+## Muse built-in connectors evaluated (Dec 22, 2026)
+
+High-bar test on LAX-CUN Mar 2027 matrix vs Ignav+Duffel:
+
+- **Jinko** (no account): flight_calendar cache missed the two cheapest date
+  pairs, no United, per-adult cached prices. Frontier 1-stop coverage only.
+  Not wired in.
+- **Despegar** (no account): monthly price trend works (MXN, MX/BR pricing
+  market, Latin-America-strong). Kept as month-context line for LatAm routes.
+- **Kiwi.com** (account): 1 result $1,353 vs Ignav 12 itineraries from
+  $1,251, no United, no calendar. Strictly dominated. Not wired in.
+- **2LNR** (account, free plan): award/upgrade space across 25 programs,
+  but free tier sees only next 14 days, 0 watches. March 2027 unsearchable.
+  Revisit only with a paid plan and a real points strategy.
