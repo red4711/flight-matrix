@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flight-matrix"
+version = "0.1.0"
+description = "Programmatic flight search across a matrix of dates, airports and trip lengths, with fare tracking and price history. No browser scraping."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "LicenseRef-MITNC-1.0" }
+
+[project.scripts]
+flight-matrix = "flight_matrix.cli:main"
+
+[tool.setuptools]
+packages = ["flight_matrix"]
