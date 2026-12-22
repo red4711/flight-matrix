@@ -115,6 +115,12 @@ threshold crossings, never on every run.
 agent to default to matrix sweeps: nearby airports, date windows, trip
 lengths, time-window gates, coverage-gap naming.
 
+## For agents
+
+Pointing your agent at this repo? [AGENTS.md](AGENTS.md) is the onboarding:
+setup, credential handling, default sweep behavior, tracking, cost
+discipline, and hard rules.
+
 ## License
 
 MIT + NO CLAUDE License (MITNC-1.0), `SPDX-License-Identifier:
